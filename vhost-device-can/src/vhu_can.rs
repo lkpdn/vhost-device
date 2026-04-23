@@ -381,22 +381,37 @@ impl VhostUserCanBackend {
             return Ok(false);
         }
 
-        for desc_chain in requests {
+        'desc: for desc_chain in requests {
+            let head = desc_chain.head_index();
             let atomic_mem = self.mem.as_ref().unwrap().memory();
 
-            let mut reader = desc_chain
-                .clone()
-                .reader(&atomic_mem)
-                .map_err(|_| Error::DescriptorReadFailed)?;
+            let mut reader =
+                match virtio_queue::Reader::new(desc_chain.memory(), desc_chain.clone()) {
+                    Ok(r) => r,
+                    Err(_) => {
+                        let _ = vring.add_used(head, 0);
+                        continue 'desc;
+                    }
+                };
 
-            let mut writer = desc_chain
-                .clone()
-                .writer(&atomic_mem)
-                .map_err(|_| Error::DescriptorWriteFailed)?;
+            let mut writer = match desc_chain.clone().writer(&atomic_mem) {
+                Ok(w) => w,
+                Err(_) => {
+                    let _ = vring.add_used(head, 0);
+                    continue 'desc;
+                }
+            };
 
-            let request_header = reader
-                .read_obj::<VirtioCanHeader>()
-                .map_err(|_| Error::DescriptorReadFailed)?;
+            let request_header = match reader.read_obj::<VirtioCanHeader>() {
+                Ok(h) => h,
+                Err(_) => {
+                    let _ = writer.write_obj(VirtioCanTxResponse {
+                        result: VIRTIO_CAN_RESULT_NOT_OK,
+                    });
+                    let _ = vring.add_used(head, writer.bytes_written() as u32);
+                    continue 'desc;
+                }
+            };
 
             let data_len = request_header.length.to_native() as usize;
             let mut request_data: Vec<u8> = Vec::new();
@@ -1415,23 +1430,20 @@ mod tests {
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
         let mem = GuestMemoryMmap::<()>::from_ranges(&[(GuestAddress(0), 0x1000)]).unwrap();
 
-        // Any number of descriptor different than 2 will generate an error
+        // Malformed TX descriptor chains should be consumed without aborting queue processing.
         let count = 1;
 
-        // Test 1: Provide only write only descriptor -> Fail
+        // Test 1: Provide only write only descriptor.
         let desc_chain = build_desc_chain_mem(&mem, count, vec![VRING_DESC_F_WRITE as u16], 0x200);
         let mem1 = GuestMemoryAtomic::new(mem.clone());
         let vring = VringRwLock::new(mem1.clone(), 0x1000).unwrap();
         vu_can_backend.update_memory(mem1).unwrap();
 
-        assert_eq!(
-            vu_can_backend
-                .process_tx_requests(vec![desc_chain.clone()], &vring)
-                .unwrap_err(),
-            Error::DescriptorReadFailed
-        );
+        assert!(vu_can_backend
+            .process_tx_requests(vec![desc_chain.clone()], &vring)
+            .unwrap());
 
-        // Test 2: Provide only read only descriptor -> Fail
+        // Test 2: Provide only read only descriptor.
         let desc_chain = build_desc_chain_mem(&mem, 1, vec![0], 0x200);
         let mem1 = GuestMemoryAtomic::new(mem.clone());
         let vring = VringRwLock::new(mem1.clone(), 0x1000).unwrap();
@@ -1444,7 +1456,7 @@ mod tests {
             Error::DescriptorWriteFailed
         );
 
-        // Test 3: Provide only write only descriptors -> Fail
+        // Test 3: Provide only write only descriptors.
         let desc_chain = build_desc_chain_mem(
             &mem,
             2,
@@ -1455,14 +1467,11 @@ mod tests {
         let vring = VringRwLock::new(mem1.clone(), 0x1000).unwrap();
         vu_can_backend.update_memory(mem1).unwrap();
 
-        assert_eq!(
-            vu_can_backend
-                .process_tx_requests(vec![desc_chain.clone()], &vring)
-                .unwrap_err(),
-            Error::DescriptorReadFailed
-        );
+        assert!(vu_can_backend
+            .process_tx_requests(vec![desc_chain.clone()], &vring)
+            .unwrap());
 
-        // Test 4: Provide only read only descriptors -> Fail
+        // Test 4: Provide only read only descriptors.
         let desc_chain = build_desc_chain_mem(&mem, 2, vec![0, 0], 0x200);
         let mem1 = GuestMemoryAtomic::new(mem.clone());
         let vring = VringRwLock::new(mem1.clone(), 0x1000).unwrap();
@@ -1474,18 +1483,15 @@ mod tests {
             Error::DescriptorWriteFailed
         );
 
-        // Test 5: Provide correct descriptors but 0 size -> Fail
+        // Test 5: Provide correct descriptors but 0 size.
         let desc_chain = build_desc_chain_mem(&mem, 2, vec![0, VRING_DESC_F_WRITE as u16], 0x0);
         let mem1 = GuestMemoryAtomic::new(mem.clone());
         let vring = VringRwLock::new(mem1.clone(), 0x1000).unwrap();
         vu_can_backend.update_memory(mem1).unwrap();
 
-        assert_eq!(
-            vu_can_backend
-                .process_tx_requests(vec![desc_chain.clone()], &vring)
-                .unwrap_err(),
-            Error::DescriptorReadFailed
-        );
+        assert!(vu_can_backend
+            .process_tx_requests(vec![desc_chain.clone()], &vring)
+            .unwrap());
 
         // Test 6: Provide correct descriptors and size
         let can_mes_len = size_of::<VirtioCanFrame>();
