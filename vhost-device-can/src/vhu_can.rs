@@ -786,8 +786,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_empty_requests() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let mut vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -810,8 +809,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_empty_handle_request() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let mut vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -882,8 +880,7 @@ mod tests {
     #[test]
     fn test_virtio_can_ctrl_request() {
         // Initialize can device and vhost-device-can backend
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let mut vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -1109,8 +1106,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_check_tx_unknown_frame() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -1132,8 +1128,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_check_tx_can_frame() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let mut vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -1180,8 +1175,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_check_tx_canfd_frame() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let mut vu_can_backend =
             VhostUserCanBackend::new(controller).expect("Could not build vhucan device");
@@ -1287,8 +1281,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_check_tx_rtr_frame() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let mut vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -1349,8 +1342,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_check_tx_eff_frame() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let mut vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -1410,8 +1402,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_tx_general_tests() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let mut vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -1507,8 +1498,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_tx_device_stopped_test() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let mut vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -1562,8 +1552,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_tx_device_started_test_send_success() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let mut vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -1620,8 +1609,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_tx_device_started_check_frame_fail() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let mut vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -1675,8 +1663,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_check_rx_err_frame() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -1718,8 +1705,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_check_rx_features_not_negotiated() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -1755,8 +1741,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_check_rx_eff_frame() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let mut vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -1823,8 +1808,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_check_rx_rtr_frame() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let mut vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -1887,8 +1871,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_check_rx_can_frame() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let mut vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -1934,8 +1917,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_check_rx_canfd_frame() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let mut vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -2019,8 +2001,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_check_rx_canfd_can0() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let mut vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
@@ -2058,8 +2039,7 @@ mod tests {
 
     #[test]
     fn test_virtio_can_rx_request() {
-        let controller =
-            CanController::new_mock("can0".to_string()).expect("Could not build controller");
+        let controller = CanController::new_mock().expect("Could not build controller");
         let controller = Arc::new(RwLock::new(controller));
         let mut vu_can_backend =
             VhostUserCanBackend::new(controller.clone()).expect("Could not build vhucan device");
